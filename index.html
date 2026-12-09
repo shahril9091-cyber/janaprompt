@@ -938,32 +938,45 @@ $('reset').addEventListener('click',()=>{
   generated=false;
   count();
   setStatus('Tetapan dikembalikan.');
-  saveDraft();
   tick();
 });
 
 const mainEl=document.querySelector('main');
 mainEl.addEventListener('input',e=>{
   if(e.target.id==='result')return;
-  saveDraft();
   refresh();
 });
 mainEl.addEventListener('change',e=>{
   if(e.target.id==='result')return;
-  saveDraft();
   refresh();
 });
+
+function clearOldPrompt(){
+  try{localStorage.removeItem(KEY)}catch(e){}
+  ['name','extras','firebaseSdk','firebaseRules','result'].forEach(id=>{$(id).value=''});
+  $('color').selectedIndex=0;
+  edited=false;
+  generated=false;
+  count();
+}
 
 function init(){
   if(initialized)return;
   initialized=true;
   updateColorSuggestions(false);
-  loadDraft();
+  clearOldPrompt();
   updateFirebaseSdk();
   renderTabs();
   tick();
   if(!clockTimer)clockTimer=setInterval(tick,1000);
 }
+
+window.addEventListener('pageshow',e=>{
+  if(e.persisted&&initialized){
+    clearOldPrompt();
+    updatePreview();
+  }
+});
 
 function sha256Hex(str){
   const utf8=new TextEncoder().encode(str);
