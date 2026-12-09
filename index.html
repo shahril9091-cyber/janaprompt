@@ -444,11 +444,11 @@ const DEFAULT_FOOTER='Mohd Shahril | SK Seri Jaya | Terengganu';
 const DEFAULT_SETTINGS='Tetapan dan pengurusan sistem';
 const COPY_BTN_TEXT='📋 Salin Prompt';
 const defaultTabs=[
-  ['Rekod Bayaran','Borang merekod bayaran murid, carian dan senarai rekod.'],
-  ['Dashboard Bayaran','Paparkan ringkasan jumlah kutipan, statistik dan visualisasi bayaran.']
+  ['',''],
+  ['','']
 ];
 let tabs=defaultTabs.map(x=>[...x]);
-let settingsFunction=DEFAULT_SETTINGS;
+let settingsFunction='';
 let activeMock=0,edited=false,generated=false,initialized=false;
 let clockTimer=null,copyTimer=null;
 
@@ -502,7 +502,7 @@ function safeCount(){
 
 function activeTabs(){
   const n=safeCount();
-  while(tabs.length<n-1)tabs.push([`Tab ${tabs.length+1}`,'Terangkan fungsi tab ini.']);
+  while(tabs.length<n-1)tabs.push(['','']);
   return tabs.slice(0,n-1);
 }
 
@@ -536,7 +536,7 @@ function renderTabs(){
   fixed.setAttribute('aria-label','Nama tab terakhir (tetap)');
   const locked=document.createElement('input');
   locked.value=settingsFunction;
-  locked.placeholder='Fungsi tab Tetapan';
+  locked.placeholder='Fungsi tab Tetapan (cth: Tetapan dan pengurusan sistem)';
   locked.setAttribute('aria-label','Fungsi tab Tetapan');
   locked.addEventListener('input',()=>{
     settingsFunction=locked.value;
@@ -611,7 +611,7 @@ function renderMock(){
   activeMock=index;
 
   body.append(el('div','mocktitle',index===list.length?'Tetapan':list[index]?.[0]||'Tab'));
-  body.append(el('div','mockmuted',index===list.length?settingsFunction:list[index]?.[1]||'Paparan modul sistem'));
+  body.append(el('div','mockmuted',index===list.length?(settingsFunction.trim()||DEFAULT_SETTINGS):list[index]?.[1]||'Paparan modul sistem'));
 
   if(index===list.length){
     const box=el('div','mockcard');
@@ -683,7 +683,7 @@ function generate(silent){
   const fb=pi===3;
   const items=[
     ...list.map((t,i)=>`${i+1}. ${t[0]||`Tab ${i+1}`} — ${t[1]||'Bina fungsi yang sesuai.'}`),
-    `${n}. Tetapan \u2014 ${settingsFunction}`
+    `${n}. Tetapan \u2014 ${settingsFunction.trim()||DEFAULT_SETTINGS}`
   ];
 
   const prompt=`ANDA IALAH SENIOR FULL-STACK DEVELOPER DAN PAKAR UI/UX.
@@ -930,7 +930,7 @@ $('reset').addEventListener('click',()=>{
   $('pdpa').checked=false;
   $('tabsCount').value='3';
   tabs=defaultTabs.map(x=>[...x]);
-  settingsFunction=DEFAULT_SETTINGS;
+  settingsFunction='';
   activeMock=0;
   renderTabs();
   $('result').value='';
@@ -955,6 +955,8 @@ function clearOldPrompt(){
   try{localStorage.removeItem(KEY)}catch(e){}
   ['name','extras','firebaseSdk','firebaseRules','result'].forEach(id=>{$(id).value=''});
   $('color').selectedIndex=0;
+  tabs=defaultTabs.map(x=>[...x]);
+  settingsFunction='';
   edited=false;
   generated=false;
   count();
