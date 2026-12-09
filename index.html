@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none';">
+<title>Automasi Prompt WebApp</title>
+<style>
+:root{
+  font-family:Inter,system-ui,Arial,sans-serif;
+  color:#172b4d;
+  background:#eef3f9;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;overflow-x:hidden}
+header{
+  background:linear-gradient(115deg,#081c3c,#173e78);
+  color:#fff;
+  padding:25px max(18px,calc((100% - 1150px)/2));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+header>div:first-child{min-width:0;flex:1 1 280px}
+header h1{margin:0;font-size:clamp(20px,3vw,30px);overflow-wrap:break-word}
+header p{margin:6px 0 0;color:#c7d8f5;line-height:1.4}
+.clock{
+  background:#ffffff16;
+  padding:12px 18px;
+  border:1px solid #ffffff35;
+  border-radius:12px;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  flex:0 0 auto;
+}
+main{
+  max-width:1150px;
+  margin:28px auto;
+  padding:0 16px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:20px;
+}
+.panel{
+  min-width:0;
+  background:#fff;
+  border:1px solid #dae4f0;
+  border-radius:18px;
+  padding:24px;
+  box-shadow:0 8px 25px #12305b0b;
+}
+h2{font-size:19px;margin:0 0 18px}
+h3{font-size:15px;margin:20px 0 12px;color:#25436c}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
+input,select,textarea{
+  width:100%;
+  max-width:100%;
+  border:1px solid #cbd7e7;
+  border-radius:9px;
+  padding:11px 12px;
+  font:inherit;
+  background:#fff;
+  color:#1b2d47;
+}
+::placeholder{color:#8a97ab;opacity:1}
+textarea{resize:vertical;min-height:88px}
+input:focus,textarea:focus,select:focus{outline:2px solid #93b9f1;border-color:#2763a6}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid2>div{min-width:0}
+.hint{font-size:12px;color:#667995;margin-top:6px;line-height:1.45}
+.tabrow{display:flex;gap:8px;margin:8px 0;align-items:stretch}
+.tabrow input{flex:1 1 0;min-width:0}
+.tabrow .tabfixed{
+  flex:0 0 120px;
+  background:#f1f5f9;
+  color:#334155;
+  font-weight:700;
+  cursor:default;
+}
+.tabrow button{flex:none}
+.btn{
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  background:#e8eff9;
+  color:#163b70;
+  min-height:42px;
+}
+.btn.primary{background:#123b77;color:#fff}
+.btn.green{background:#117c68;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.output{min-height:530px;font-size:13px;line-height:1.6;background:#f7f9fd}
+.badge{
+  font-size:12px;
+  background:#e9f1ff;
+  color:#24518e;
+  border-radius:20px;
+  padding:6px 10px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.outhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.outhead h2{margin:0}
+.preview{
+  border:1px solid #d8e4f2;
+  border-radius:12px;
+  overflow:hidden;
+  margin:14px 0;
+  min-width:0;
+}
+.previewtop{
+  background:#102f60;
+  color:#fff;
+  padding:16px;
+  overflow-wrap:anywhere;
+}
+.previewtop small{display:block;margin-top:5px}
+.cdate,.ctime{display:block}
+.cdate{font-size:13px;color:inherit;opacity:.85}
+.ctime{font-size:32px;font-weight:800;line-height:1.1;margin-top:3px;letter-spacing:.5px}
+.previewtop .ctime{font-size:24px}
+.previewtabs{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  background:#f0f4fa;
+  padding:9px;
+  min-width:0;
+}
+.previewtabs button{
+  padding:7px 10px;
+  border-radius:7px;
+  background:#fff;
+  font:inherit;
+  font-size:12px;
+  border:1px solid #d7e2ef;
+  color:#172b4d;
+  cursor:pointer;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.preview.side{display:grid;grid-template-columns:120px minmax(0,1fr)}
+.preview.side .previewtop,.preview.side .mockfoot{grid-column:1/-1}
+.preview.side .previewtabs{flex-direction:column;flex-wrap:nowrap}
+.preview.side .previewtabs button{text-align:left;width:100%}
+.preview:not(.side) .previewtabs{justify-content:center}
+.btn:focus-visible,.previewtabs button:focus-visible,.passwrap button:focus-visible{
+  outline:2px solid #2763a6;
+  outline-offset:2px;
+}
+footer{text-align:center;color:#60738e;font-size:13px;padding:25px 16px;overflow-wrap:anywhere}
+.check{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-weight:500;
+  line-height:1.4;
+  cursor:pointer;
+}
+.check input{
+  width:18px;
+  height:18px;
+  margin:2px 0 0;
+  flex:0 0 auto;
+  cursor:pointer;
+}
+.toast{color:#0c755c;font-size:13px;min-height:20px;margin-top:8px}
+.toast.err{color:#b42318;font-weight:600}
+.mockbody{padding:14px;background:#f5f7fb;min-height:205px;min-width:0}
+.mockcard{background:#fff;border:1px solid #e1e6ef;border-radius:10px;padding:12px;margin:8px 0;min-width:0}
+.mocktitle{font-weight:700;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere}
+.mockmuted{font-size:11px;color:#64748b;overflow-wrap:anywhere}
+.mockactions{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.mockbutton{
+  border:0;
+  border-radius:7px;
+  background:var(--mockaccent,#475569);
+  color:var(--mockaccent-text,#fff);
+  padding:9px 12px;
+  font-weight:700;
+  font-size:11px;
+  cursor:pointer;
+}
+.mockinput{
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  padding:8px;
+  background:#fff;
+  font-size:11px;
+  margin:4px 0;
+  overflow-wrap:anywhere;
+}
+.mockpdpa{
+  margin-top:8px;
+  padding:7px 9px;
+  border-radius:6px;
+  background:#eef6ff;
+  border:1px solid #bfdbfe;
+  color:#1e3a8a;
+  font-size:11px;
+  line-height:1.35;
+}
+.previewtabs button.active{
+  background:var(--mockaccent,#475569);
+  color:var(--mockaccent-text,#fff);
+  border-color:transparent;
+}
+.mockfoot{
+  font-size:10px;
+  text-align:center;
+  padding:10px;
+  background:#fff;
+  color:#64748b;
+  overflow-wrap:anywhere;
+}
+.mockgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mockstat{
+  border:1px solid #e2e8f0;
+  background:#fff;
+  padding:12px 6px;
+  border-radius:9px;
+  text-align:center;
+  font-size:11px;
+  overflow-wrap:anywhere;
+}
+.mockstat strong{display:block;font-size:17px;margin-bottom:4px}
+#gate{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(115deg,#081c3c,#173e78);
+}
+body:not(.locked) #gate{display:none}
+body.locked>header,body.locked>main,body.locked>footer{display:none}
+#gate form{
+  background:#fff;
+  border-radius:18px;
+  padding:28px;
+  width:min(380px,100%);
+  box-shadow:0 20px 50px #0006;
+}
+#gate h2{margin:0 0 6px;font-size:20px}
+#gate p{margin:0 0 6px;font-size:13px;color:#667995}
+#gate .btn{width:100%;margin-top:14px}
+#gateErr{color:#b42318;font-size:13px;min-height:20px;margin:8px 0 0}
+.passwrap{display:flex;gap:8px;align-items:stretch}
+.passwrap input{flex:1 1 auto;min-width:0}
+.passwrap .togglepass{
+  flex:0 0 auto;
+  border:1px solid #cbd7e7;
+  border-radius:9px;
+  background:#f8fafc;
+  color:#334155;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  padding:0 12px;
+  cursor:pointer;
+}
+@media(max-width:850px){
+  main{grid-template-columns:minmax(0,1fr);margin:18px auto}
+  .output{min-height:360px}
+}
+@media(max-width:640px){
+  header{padding:18px 16px}
+  .clock{width:100%;text-align:left}
+  .ctime{font-size:26px}
+  input,select,textarea{font-size:16px}
+  .output{font-size:14px}
+}
+@media(max-width:540px){
+  .tabrow{
+    flex-direction:column;
+    gap:6px;
+    padding-bottom:10px;
+    margin:10px 0;
+    border-bottom:1px dashed #dce6f2;
+  }
+  .tabrow:last-child{border-bottom:0;padding-bottom:0}
+  .tabrow .tabfixed{flex:none;width:100%}
+  .preview.side{grid-template-columns:96px minmax(0,1fr)}
+  .preview.side .previewtabs{padding:7px}
+  .preview.side .previewtabs button{font-size:11px;padding:6px 8px}
+  .preview.side .mockgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:440px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:17px}
+  .mockgrid{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+  .actions .btn{flex:1 1 100%}
+  #gate form{padding:22px}
+}
+</style>
+</head>
+<body class="locked">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form id="gateForm">
+    <h2 id="gateTitle">🔒 Akses Sistem</h2>
+    <p>Masukkan kata laluan untuk membuka Automasi Prompt WebApp.</p>
+    <label for="gatePass">Kata laluan</label>
+    <div class="passwrap">
+      <input id="gatePass" type="password" autocomplete="current-password" required>
+      <button class="togglepass" id="togglePass" type="button" aria-label="Tunjuk kata laluan" aria-pressed="false">Tunjuk</button>
+    </div>
+    <button class="btn primary" id="gateSubmit" type="submit">Masuk</button>
+    <p id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<header>
+  <div>
+    <h1>✦ AUTOMASI PROMPT WEBAPP</h1>
+    <p>Penjana prompt pembangunan sistem — pantas, kemas dan profesional</p>
+  </div>
+  <div class="clock" id="clock" aria-live="off">
+    <span class="cdate">Memuatkan masa...</span>
+    <span class="ctime"></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>⚙️ Konfigurasi Sistem</h2>
+    <label for="name">Nama sistem WebApp</label>
+    <input id="name" value="" placeholder="Sila masukkan nama sistem di sini">
+
+    <div class="grid2">
+      <div>
+        <label for="style">Gaya reka bentuk</label>
+        <select id="style">
+          <option value="Formal Korporat">Formal Korporat</option>
+          <option value="Ceria dan Mesra Pengguna">Ceria</option>
+          <option value="Minimalis Moden">Minimalis Moden</option>
+          <option value="Futuristik Teknologi">Futuristik</option>
+          <option value="Elegan Premium">Elegan Premium</option>
+          <option value="Mesra Kanak-kanak">Mesra Kanak-kanak</option>
+        </select>
+      </div>
+      <div>
+        <label for="color">Tema warna</label>
+        <select id="color">
+          <option value="" selected disabled>-- Pilih warna sistem --</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label for="platform">Platform pembangunan</label>
+        <select id="platform">
+          <option value="HTML5, CSS3 dan Vanilla JavaScript dalam satu fail HTML standalone tanpa backend atau database">HTML standalone (tanpa database)</option>
+          <option value="Frontend HTML5, CSS3, JavaScript; backend Google Apps Script; database Google Sheets; komunikasi google.script.run">Google Apps Script + Sheets</option>
+          <option value="HTML5, CSS3 dan Vanilla JavaScript dengan localStorage pada peranti pengguna">HTML + localStorage</option>
+          <option value="Frontend HTML5, CSS3 dan JavaScript dalam satu fail; Firebase Realtime Database melalui SDK rasmi; Firebase Security Rules; deploy melalui GitHub + Vercel">Firebase Realtime Database</option>
+        </select>
+      </div>
+      <div>
+        <label for="tabsCount">Bilangan tab</label>
+        <input id="tabsCount" type="number" min="1" max="12" value="3">
+      </div>
+    </div>
+
+    <div id="firebaseSdkBox" hidden>
+      <label for="firebaseSdk">Kod SDK Firebase</label>
+      <textarea id="firebaseSdk" spellcheck="false" placeholder="Tampal kod SDK Firebase dan firebaseConfig di sini..."></textarea>
+      <p class="hint">Salin kod SDK aplikasi web daripada Firebase Console. Kod ini akan dimasukkan dalam prompt untuk platform Firebase.</p>
+      <label for="firebaseRules">Kod RULES Firebase sedia ada</label>
+      <textarea id="firebaseRules" spellcheck="false" placeholder="Tampal kod RULES sedia ada daripada Firebase Realtime Database di sini..."></textarea>
+      <p class="hint">RULES ini menjadi rujukan. Prompt akan mengarahkan supaya RULES sedia ada dalam Firebase tidak diubah.</p>
+    </div>
+
+    <label for="tabPos">Kedudukan tab</label>
+    <select id="tabPos">
+      <option value="tengah">Di tengah (bar tab mendatar di atas kandungan)</option>
+      <option value="sidebar">Di sidebar (menu menegak di sebelah kiri)</option>
+    </select>
+
+    <h3>Susunan tab dan fungsinya</h3>
+    <div id="tabs"></div>
+    <p class="hint">Tab terakhir ialah Tetapan. Kotak fungsi tab Tetapan boleh disunting.</p>
+
+    <label class="check"><input id="responsive" type="checkbox" checked> Responsif untuk telefon, tablet dan desktop</label>
+    <label class="check"><input id="live" type="checkbox" checked> Live tarikh dan masa Malaysia pada header</label>
+    <label class="check"><input id="pdfButton" type="checkbox"> Wujudkan butang MUAT TURUN PDF dalam WebApp yang dijana</label>
+    <label class="check"><input id="pdpa" type="checkbox"> Mematuhi spesifikasi PDPA (Akta Perlindungan Data Peribadi 2010)</label>
+
+    <label for="footer">Teks footer</label>
+    <input id="footer" value="Mohd Shahril | SK Seri Jaya | Terengganu">
+
+    <label for="extras">Arahan tambahan (pilihan)</label>
+    <textarea id="extras" placeholder="Contoh: Sediakan dashboard statistik, carian pantas, eksport PDF..."></textarea>
+
+    <div class="actions">
+      <button class="btn primary" id="generate" type="button">✨ Jana Prompt</button>
+      <button class="btn" id="reset" type="button">Tetapan Asal</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="outhead">
+      <h2>📋 Prompt Siap Dijana</h2>
+      <span class="badge" id="words">0 perkataan</span>
+    </div>
+    <div class="preview">
+      <div class="previewtop">
+        <strong id="previewName">Nama Sistem</strong>
+        <small id="previewClock">
+          <span class="cdate">Tarikh dan masa langsung</span>
+          <span class="ctime"></span>
+        </small>
+      </div>
+      <div class="previewtabs" id="previewTabs"></div>
+      <div class="mockbody" id="mockBody"></div>
+      <div class="mockfoot" id="mockFoot"></div>
+    </div>
+    <p class="hint">Pratonton interaktif berubah secara langsung semasa anda mengisi konfigurasi. Ini ialah gambaran reka bentuk, bukan WebApp akhir.</p>
+    <textarea class="output" id="result" spellcheck="false" aria-label="Prompt yang dijana"></textarea>
+    <div class="actions">
+      <button class="btn green" id="copy" type="button">📋 Salin Prompt</button>
+      <button class="btn" id="download" type="button">⬇ Muat Turun .txt</button>
+    </div>
+    <p class="toast" id="status" role="status"></p>
+    <p class="hint">Prompt boleh disunting sebelum disalin. Semua pemprosesan berlaku terus dalam pelayar.</p>
+  </section>
+</main>
+
+<footer>Mohd Shahril | SK Seri Jaya | Terengganu</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT_FOOTER='Mohd Shahril | SK Seri Jaya | Terengganu';
+const DEFAULT_SETTINGS='Tetapan dan pengurusan sistem';
+const COPY_BTN_TEXT='📋 Salin Prompt';
+const defaultTabs=[
+  ['Rekod Bayaran','Borang merekod bayaran murid, carian dan senarai rekod.'],
+  ['Dashboard Bayaran','Paparkan ringkasan jumlah kutipan, statistik dan visualisasi bayaran.']
+];
+let tabs=defaultTabs.map(x=>[...x]);
+let settingsFunction=DEFAULT_SETTINGS;
+let activeMock=0,edited=false,generated=false,initialized=false;
+let clockTimer=null,copyTimer=null;
+
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+
+const STYLE_COLORS={
+  'Formal Korporat':[['Biru Gelap Formal','#102F60'],['Hijau Zamrud','#047857'],['Kelabu Korporat','#334155'],['Gradient Biru Korporat','#102F60','#2563EB']],
+  'Ceria dan Mesra Pengguna':[['Oren Ceria','#EA580C'],['Biru Cerah','#2563EB'],['Merah Jambu Ceria','#DB2777'],['Gradient Oren-Pink','#F97316','#EC4899']],
+  'Minimalis Moden':[['Arang Minimalis','#334155'],['Biru Slate','#475569'],['Hijau Sage','#4D7C62'],['Gradient Neutral Moden','#334155','#64748B']],
+  'Futuristik Teknologi':[['Ungu Teknologi','#6D28D9'],['Biru Elektrik','#1D4ED8'],['Turquoise Digital','#0E7490'],['Gradient Biru-Ungu','#2563EB','#7C3AED']],
+  'Elegan Premium':[['Biru Malam Premium','#0F172A'],['Emas Elegan','#92712C'],['Burgundy Premium','#881337'],['Gradient Gelap Premium','#0F172A','#334155']],
+  'Mesra Kanak-kanak':[['Biru Ceria','#2563EB'],['Oren Kreatif','#C2410C'],['Ungu Ceria','#7C3AED'],['Gradient Hijau-Turquoise','#047857','#0E7490']]
+};
+
+const KEY='prompt-automation-draft-v2';
+const FIELDS=['name','style','color','platform','tabsCount','tabPos','footer','extras','firebaseSdk','firebaseRules'];
+const CHECKS=['responsive','live','pdfButton','pdpa'];
+
+function myTime(){
+  const d=new Date(Date.now()+8*36e5),p=n=>String(n).padStart(2,'0');
+  return{
+    date:`${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
+    time:`${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`
+  };
+}
+
+function setClock(id,date,time){
+  const el=$(id);
+  el.querySelector('.cdate').textContent=date;
+  el.querySelector('.ctime').textContent=time;
+}
+
+function tick(){
+  const t=myTime();
+  setClock('clock',t.date,t.time);
+  if($('live').checked)setClock('previewClock',t.date,t.time);
+  else setClock('previewClock','Header sistem','');
+}
+
+function setStatus(msg,isErr=false){
+  const el=$('status');
+  el.classList.toggle('err',Boolean(isErr));
+  el.textContent=msg;
+}
+
+function safeCount(){
+  const n=Number.parseInt($('tabsCount').value,10);
+  return Number.isFinite(n)?Math.min(12,Math.max(1,n)):3;
+}
+
+function activeTabs(){
+  const n=safeCount();
+  while(tabs.length<n-1)tabs.push([`Tab ${tabs.length+1}`,'Terangkan fungsi tab ini.']);
+  return tabs.slice(0,n-1);
+}
+
+function renderTabs(){
+  const list=activeTabs();
+  const box=$('tabs');
+  box.replaceChildren();
+  list.forEach((t,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='tabrow';
+    for(let j=0;j<2;j++){
+      const input=document.createElement('input');
+      input.value=t[j];
+      input.placeholder=j===0?'Nama tab':'Fungsi tab';
+      input.setAttribute('aria-label',`${j===0?'Nama':'Fungsi'} tab ${i+1}`);
+      input.addEventListener('input',()=>{
+        tabs[i][j]=input.value;
+        updatePreview();
+      });
+      wrap.append(input);
+    }
+    box.append(wrap);
+  });
+  const admin=document.createElement('div');
+  admin.className='tabrow';
+  const fixed=document.createElement('input');
+  fixed.className='tabfixed';
+  fixed.value='Tetapan';
+  fixed.readOnly=true;
+  fixed.tabIndex=-1;
+  fixed.setAttribute('aria-label','Nama tab terakhir (tetap)');
+  const locked=document.createElement('input');
+  locked.value=settingsFunction;
+  locked.placeholder='Fungsi tab Tetapan';
+  locked.setAttribute('aria-label','Fungsi tab Tetapan');
+  locked.addEventListener('input',()=>{
+    settingsFunction=locked.value;
+    renderMock();
+  });
+  admin.append(fixed,locked);
+  box.append(admin);
+  updatePreview();
+}
+
+function hexMatches(v){
+  return(String(v||'').match(/#[0-9A-Fa-f]{6}/g)||[]);
+}
+
+function isLightColor(hex){
+  const r=parseInt(hex.slice(1,3),16)/255;
+  const g=parseInt(hex.slice(3,5),16)/255;
+  const b=parseInt(hex.slice(5,7),16)/255;
+  const lum=0.2126*r+0.7152*g+0.0722*b;
+  return lum>0.62;
+}
+
+function colorBg(v){
+  const h=hexMatches(v);
+  return h.length>1?`linear-gradient(120deg,${h.join(',')})`:h[0]||'#475569';
+}
+
+function updatePreview(){
+  const preview=document.querySelector('.preview');
+  const top=document.querySelector('.previewtop');
+  const chosen=$('color').value;
+  const hexes=hexMatches(chosen);
+  preview.classList.toggle('side',$('tabPos').value==='sidebar');
+  top.style.background=colorBg(chosen);
+  const topLight=hexes.length>0&&hexes.every(isLightColor);
+  top.style.color=topLight?'#0f172a':'#ffffff';
+  $('previewName').textContent=$('name').value.trim()||'Nama Sistem';
+  const box=$('previewTabs');
+  box.replaceChildren();
+  [...activeTabs().map(t=>t[0]),'Tetapan'].forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=label||`Tab ${i+1}`;
+    b.addEventListener('click',()=>{
+      activeMock=i;
+      renderMock();
+    });
+    box.append(b);
+  });
+  renderMock();
+}
+
+function el(tag,className,text){
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+
+function renderMock(){
+  const body=$('mockBody');
+  body.replaceChildren();
+  const chosen=$('color').value;
+  const hexes=hexMatches(chosen);
+  const accent=hexes[0]||'#475569';
+  const preview=document.querySelector('.preview');
+  preview.style.setProperty('--mockaccent',accent);
+  preview.style.setProperty('--mockaccent-text',isLightColor(accent)?'#0f172a':'#ffffff');
+  $('mockFoot').textContent=$('footer').value.trim()||'Footer sistem';
+  const list=activeTabs();
+  const index=Math.min(activeMock,list.length);
+  activeMock=index;
+
+  body.append(el('div','mocktitle',index===list.length?'Tetapan':list[index]?.[0]||'Tab'));
+  body.append(el('div','mockmuted',index===list.length?settingsFunction:list[index]?.[1]||'Paparan modul sistem'));
+
+  if(index===list.length){
+    const box=el('div','mockcard');
+    box.append(
+      el('div','mocktitle','Tetapan Sistem'),
+      el('div','mockinput','Konfigurasi dan pengurusan sistem'),
+      el('div','mockmuted','Tetapan boleh terus diakses.')
+    );
+    if($('pdpa').checked){
+      box.append(el('div','mockpdpa','🔒 Pematuhan PDPA: Notis privasi, kawalan akses dan padam rekod aktif.'));
+    }
+    body.append(box);
+  }else{
+    const cards=el('div','mockgrid');
+    cards.style.marginTop='12px';
+    ['Jumlah Rekod','Aktiviti','Status'].forEach((label,i)=>{
+      const c=el('div','mockstat');
+      const strong=el('strong',null,['128','24','Aktif'][i]);
+      c.append(strong,document.createTextNode(label));
+      cards.append(c);
+    });
+    body.append(cards);
+
+    const box=el('div','mockcard');
+    const row=el('div','mockmuted','Nama  |  Maklumat  |  Tindakan');
+    row.style.padding='9px 0';
+    box.append(
+      el('div','mocktitle','Senarai / Borang Sistem'),
+      el('div','mockinput','🔎 Carian atau input maklumat...'),
+      row
+    );
+    if($('pdpa').checked){
+      box.append(el('div','mockpdpa','☑ Saya bersetuju dengan Notis Privasi (PDPA 2010)'));
+    }
+    const actions=el('div','mockactions');
+    const addBtn=el('button','mockbutton','+ TAMBAH REKOD');
+    addBtn.type='button';
+    actions.append(addBtn);
+    if($('pdfButton').checked){
+      const pdf=el('button','mockbutton','⬇ MUAT TURUN PDF');
+      pdf.type='button';
+      actions.append(pdf);
+    }
+    box.append(actions);
+    body.append(box);
+  }
+
+  document.querySelectorAll('#previewTabs button').forEach((btn,i)=>btn.classList.toggle('active',i===activeMock));
+}
+
+function generate(silent){
+  if(!$('color').value){
+    if(!silent){
+      setStatus('Sila pilih tema warna terlebih dahulu.',true);
+      $('color').focus();
+    }
+    return false;
+  }
+  const n=safeCount();
+  if(String(n)!==$('tabsCount').value){
+    $('tabsCount').value=String(n);
+    renderTabs();
+  }
+  const list=activeTabs();
+  const platform=$('platform').value;
+  const pi=$('platform').selectedIndex;
+  const standalone=pi===0;
+  const local=pi===2;
+  const fb=pi===3;
+  const items=[
+    ...list.map((t,i)=>`${i+1}. ${t[0]||`Tab ${i+1}`} — ${t[1]||'Bina fungsi yang sesuai.'}`),
+    `${n}. Tetapan \u2014 ${settingsFunction}`
+  ];
+
+  const prompt=`ANDA IALAH SENIOR FULL-STACK DEVELOPER DAN PAKAR UI/UX.
+
+BINA WEBAPP BERIKUT DENGAN KOD SEBENAR YANG LENGKAP, KEMAS, MODEN DAN BOLEH TERUS DIGUNAKAN.
+
+1. IDENTITI SISTEM
+Nama: ${$('name').value.trim()||'SISTEM WEBAPP'}
+Bahasa antaramuka: Bahasa Melayu sepenuhnya.
+Platform: ${platform}.
+${fb?'\nKOD SDK FIREBASE\n'+($('firebaseSdk').value.trim()||'Sediakan ruang konfigurasi Firebase untuk dilengkapkan.')+'\nGunakan SDK dan konfigurasi Firebase ini untuk integrasi Realtime Database.\n\nKOD RULES FIREBASE SEDIA ADA\n'+($('firebaseRules').value.trim()||'RULES tidak dibekalkan. Kekalkan RULES sedia ada dalam Firebase.')+'\nWAJIB: Jangan ubah, ganti, padam atau deploy semula RULES sedia ada dalam Firebase. Kod RULES yang dibekalkan ialah rujukan sahaja. Bina aplikasi supaya mematuhi RULES tersebut. Jika sesuatu fungsi tidak dibenarkan oleh RULES sedia ada, jelaskan batasan itu tanpa mengubah RULES atau melonggarkan akses.\n':''}${standalone?'Wajib hasilkan hanya SATU fail index.html yang merangkumi HTML, CSS dan JavaScript. Jangan gunakan database, API, CDN wajib, framework, backend atau fail tambahan.':'Pastikan struktur fail, fungsi dan arahan deployment dijelaskan dengan lengkap.'}
+
+2. REKA BENTUK UI/UX
+Gaya: ${$('style').value}.
+Tema warna: ${$('color').value}.
+Jika tema gradient dipilih, gunakan CSS linear-gradient yang harmoni pada header dan elemen utama, dengan kontras teks yang jelas. Gunakan warna sokongan neutral dan kekalkan keterbacaan.
+Gunakan susun atur profesional, tipografi jelas, kad statistik yang kemas jika relevan, jarak konsisten, butang moden, ikon ringkas, animasi halus dan keadaan kosong yang informatif.
+${$('responsive').checked?'Pastikan reka bentuk responsif untuk desktop, tablet dan telefon pintar.':''}
+
+3. HEADER SISTEM
+Paparkan nama sistem dengan jelas pada header.
+Jangan sediakan logo sekolah, ruang logo, placeholder logo, kotak logo atau petak berbingkai putih (stroke putih). Header hanya memaparkan nama sistem dan elemen lain yang diminta tanpa tapak logo.
+${$('live').checked?'Paparkan tarikh dan masa SECARA LANGSUNG (live clock) menggunakan zon waktu Asia/Kuala_Lumpur, dikemas kini setiap saat. Format tarikh: "Sabtu, 17 Oktober 2026" (nama hari penuh dalam Bahasa Melayu, koma, tarikh, nama bulan penuh, tahun) dalam saiz kecil. Masa (HH:MM:SS, 24 jam) dipaparkan di bawah tarikh dalam saiz BESAR dan tebal, jauh lebih besar daripada tarikh.':'Paparkan header tanpa jam langsung.'}
+
+4. NAVIGASI DAN TAB
+Sediakan tepat ${n} tab dalam antaramuka Single Page Application (SPA), tanpa refresh halaman ketika bertukar tab. Tab terakhir MESTI Tetapan.
+${$('tabPos').value==='sidebar'?'Kedudukan tab: letakkan semua tab dalam SIDEBAR menegak di sebelah kiri, dengan ikon dan nama tab, dan tab aktif ditonjolkan. Pada telefon, sidebar menjadi menu yang boleh dibuka dan ditutup.':'Kedudukan tab: letakkan semua tab dalam bar mendatar di TENGAH, di bawah header dan di atas kandungan, dengan tab aktif ditonjolkan. Pada skrin kecil, bar tab boleh digulung ke sisi.'}
+${items.join('\n')}
+
+5. MODUL TETAPAN
+Tab Tetapan terbuka dan boleh terus diakses tanpa log masuk atau kata laluan. Jangan kunci kotak tetapan; benarkan pengguna menyuntingnya. Sediakan fungsi tetapan dan pengurusan sistem yang bersesuaian.
+
+6. FOOTER
+Paparkan teks footer berikut secara konsisten:
+${$('footer').value.trim()}
+
+7. PENGALAMAN PENGGUNA DAN KUALITI KOD
+Pastikan semua butang, tab, borang dan fungsi benar-benar beroperasi. Sediakan validasi input, maklum balas berjaya/gagal, keadaan kosong dan pengendalian ralat. Gunakan kod modular yang mudah diselenggara, aksesibiliti asas (label dan navigasi papan kekunci), serta reka bentuk yang tidak terpotong pada skrin kecil.
+${standalone?'Gunakan data contoh sementara dalam memori jika perlu. Terangkan bahawa data akan hilang selepas refresh dan tiada penyimpanan kekal.':local?'Gunakan localStorage dengan jelas dan nyatakan data hanya disimpan pada pelayar/peranti semasa.':'Gunakan integrasi backend dan database mengikut platform yang ditetapkan.'}
+
+8. FUNGSI MUAT TURUN PDF
+${$('pdfButton').checked?'WAJIB sediakan butang berlabel MUAT TURUN PDF yang benar-benar berfungsi. Apabila ditekan, jana laporan PDF yang kemas berdasarkan data/paparan relevan, dengan tajuk sistem, tarikh, masa, jadual dan footer. Untuk HTML standalone tanpa library luaran, gunakan paparan cetak khusus dengan CSS @media print dan window.print() supaya pengguna boleh memilih Save as PDF; jangan mendakwa fail PDF dimuat turun secara automatik. Untuk platform lain, gunakan kaedah penjanaan PDF yang bersesuaian.':'Butang MUAT TURUN PDF tidak diwajibkan.'}
+
+9. PEMATUHAN PDPA
+${$('pdpa').checked?'WAJIB patuhi Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia dan pindaannya, termasuk prinsip berikut:\n- Notis dan persetujuan: paparkan Notis Privasi ringkas dalam Bahasa Melayu (tujuan pengumpulan, jenis data, tempoh simpanan dan pihak yang boleh mengakses) serta kotak persetujuan yang mesti ditanda sebelum data peribadi dihantar.\n- Pengumpulan minimum: kumpul hanya data yang benar-benar perlu untuk fungsi sistem. Elakkan data sensitif (cth. nombor MyKad penuh, maklumat kesihatan, agama) melainkan wajib; jika perlu, nyatakan sebabnya.\n- Keselamatan: hadkan akses data kepada pengguna yang dibenarkan, sanitasi semua input dan paparan (elak XSS/suntikan), jangan dedahkan data peribadi dalam URL, console log atau mesej ralat, dan jangan simpan kata laluan atau kunci rahsia sebagai teks biasa dalam kod klien.\n- Paparan bertopeng: sembunyikan sebahagian data pengenalan dalam senarai dan laporan (cth. 012-***-**89, ******-**-1234).\n- Penyimpanan dan pemadaman: tetapkan tempoh simpanan data dan sediakan fungsi memadam rekod yang tidak lagi diperlukan.\n- Akses dan pembetulan: benarkan rekod dilihat dan dibetulkan oleh pihak yang berhak.\n- Integriti dan akauntabiliti: validasi data sebelum disimpan dan rekod log aktiviti penting (tambah, ubah, padam) tanpa mendedahkan data peribadi secara berlebihan.\n- Tiada pendedahan: jangan hantar data peribadi kepada pihak ketiga, analitik atau perkhidmatan luar tanpa keperluan dan persetujuan.\n'+(fb?'Untuk Firebase: patuhi RULES sedia ada tanpa mengubahnya; jika RULES didapati terlalu longgar untuk data peribadi, nyatakan risiko dan cadangan pembaikan secara berasingan sahaja.\n':'')+'Di akhir jawapan, sertakan senarai semak ringkas pematuhan PDPA bagi sistem yang dibina.':'Pematuhan khusus PDPA tidak diwajibkan, namun amalkan pengendalian data yang selamat.'}
+
+10. ARAHAN TAMBAHAN
+${$('extras').value.trim()||'Tiada arahan tambahan.'}
+
+11. OUTPUT YANG DIKEHENDAKI
+Berikan kod sebenar yang lengkap, bukan pseudokod. Jangan tinggalkan fungsi placeholder yang tidak boleh digunakan. ${standalone?'Paparkan satu blok kod lengkap untuk index.html dan arahan ringkas membuka fail tersebut dalam pelayar.':'Asingkan setiap fail dengan nama fail yang jelas serta berikan panduan pemasangan, konfigurasi dan deployment.'} Pastikan hasil akhir kelihatan siap digunakan dan diuji secara logik.`;
+
+  $('result').value=prompt;
+  edited=false;
+  generated=true;
+  count();
+  setStatus(silent?'':'Prompt berjaya dijana.');
+  return true;
+}
+
+function count(){
+  $('words').textContent=($('result').value.trim().match(/\S+/g)||[]).length+' perkataan';
+}
+
+function updateColorSuggestions(selectRecommended=false){
+  const select=$('color');
+  const previous=select.value.startsWith('Liquid Metal Automotive')?'':select.value;
+  const palette=STYLE_COLORS[$('style').value]||STYLE_COLORS['Formal Korporat'];
+  const placeholder=new Option('-- Pilih warna sistem --','');
+  placeholder.disabled=true;
+  select.replaceChildren(placeholder);
+  palette.forEach(([label,...colors],i)=>{
+    const value=label+' ('+colors.join(' / ')+')';
+    select.add(new Option(label+(i===0?' (Disyorkan)':''),value));
+  });
+  const gradients=[
+    ['Gradient Aurora (Ungu - Biru - Cyan)','#7C3AED / #2563EB / #06B6D4'],
+    ['Gradient Sunset (Merah Jambu - Oren)','#DB2777 / #EA580C'],
+    ['Gradient Ocean (Biru Laut - Turquoise)','#1D4ED8 / #0D9488'],
+    ['Gradient Berry (Ungu - Merah Jambu)','#6D28D9 / #DB2777'],
+    ['Gradient Emerald (Hijau Zamrud - Teal)','#047857 / #0F766E'],
+    ['Gradient Midnight (Indigo - Ungu Gelap)','#1E1B4B / #581C87'],
+    ['Gradient Peach (Pic - Lavender)','#FED7AA / #DDD6FE']
+  ];
+  gradients.forEach(([label,colors])=>select.add(new Option(label,label+' ('+colors+')')));
+  const ai='Warna bebas - AI pilih palet segar yang sesuai dengan fungsi sistem';
+  select.add(new Option('Biar AI pilih warna',ai));
+  if(selectRecommended){
+    select.selectedIndex=1;
+  }else if(previous){
+    if(!Array.from(select.options).some(o=>o.value===previous))select.add(new Option(previous,previous));
+    select.value=previous;
+  }else{
+    select.selectedIndex=0;
+  }
+  updatePreview();
+}
+
+function updateFirebaseSdk(){
+  $('firebaseSdkBox').hidden=$('platform').selectedIndex!==3;
+}
+
+function saveDraft(){
+  try{
+    const d={tabs:activeTabs(),settingsFunction};
+    FIELDS.forEach(f=>d[f]=$(f).value);
+    CHECKS.forEach(c=>d[c]=$(c).checked);
+    localStorage.setItem(KEY,JSON.stringify(d));
+  }catch(e){}
+}
+
+function loadDraft(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(!d||typeof d!=='object'||Array.isArray(d))return;
+
+    if(typeof d.style==='string'&&Object.prototype.hasOwnProperty.call(STYLE_COLORS,d.style)){
+      $('style').value=d.style;
+    }
+    updateColorSuggestions(false);
+
+    FIELDS.forEach(f=>{
+      if(f==='style'||typeof d[f]!=='string')return;
+      if(f==='tabsCount'){
+        const n=Number.parseInt(d[f],10);
+        $('tabsCount').value=String(Number.isFinite(n)?Math.min(12,Math.max(1,n)):3);
+        return;
+      }
+      if(f==='tabPos'){
+        if(d[f]==='tengah'||d[f]==='sidebar')$('tabPos').value=d[f];
+        return;
+      }
+      if(f==='platform'){
+        if(Array.from($('platform').options).some(o=>o.value===d[f]))$('platform').value=d[f];
+        return;
+      }
+      if(f==='color'){
+        if(!d[f]||d[f].startsWith('Liquid Metal Automotive'))return;
+        if(!Array.from($('color').options).some(o=>o.value===d[f]))$('color').add(new Option(d[f],d[f]));
+        $('color').value=d[f];
+        return;
+      }
+      $(f).value=d[f];
+    });
+
+    CHECKS.forEach(c=>{
+      if(typeof d[c]==='boolean')$(c).checked=d[c];
+    });
+    if(typeof d.settingsFunction==='string')settingsFunction=d.settingsFunction;
+    if(Array.isArray(d.tabs)){
+      const cleaned=d.tabs.filter(x=>Array.isArray(x)).map(x=>[String(x[0]??''),String(x[1]??'')]);
+      if(cleaned.length>0||Number.parseInt($('tabsCount').value,10)===1)tabs=cleaned;
+    }
+  }catch(e){}
+}
+
+function refresh(){
+  if(generated&&!edited)generate(true);
+}
+
+$('tabsCount').addEventListener('input',()=>{
+  const raw=$('tabsCount').value.trim();
+  if(!/^\d+$/.test(raw))return;
+  const n=Number.parseInt(raw,10);
+  if(n>=1&&n<=12)renderTabs();
+});
+$('tabsCount').addEventListener('change',()=>{
+  $('tabsCount').value=String(safeCount());
+  renderTabs();
+});
+$('name').addEventListener('input',updatePreview);
+$('color').addEventListener('change',updatePreview);
+$('live').addEventListener('change',tick);
+$('footer').addEventListener('input',renderMock);
+$('pdfButton').addEventListener('change',renderMock);
+$('pdpa').addEventListener('change',renderMock);
+$('tabPos').addEventListener('change',updatePreview);
+$('platform').addEventListener('change',updateFirebaseSdk);
+$('style').addEventListener('change',()=>updateColorSuggestions(true));
+
+$('generate').addEventListener('click',()=>{
+  if(edited&&!confirm('Prompt telah disunting. Jana semula dan gantikan suntingan?'))return;
+  generate(false);
+});
+$('result').addEventListener('input',()=>{
+  edited=true;
+  count();
+});
+
+$('copy').addEventListener('click',async()=>{
+  if(!$('result').value.trim()){
+    if(!generate(false)||!$('result').value.trim())return;
+  }
+  const text=$('result').value;
+  let ok=false;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      ok=true;
+    }
+  }catch(e){}
+  if(!ok){
+    try{
+      $('result').focus();
+      $('result').select();
+      ok=document.execCommand('copy');
+    }catch(e2){}
+  }
+  setStatus(ok?'Prompt telah disalin.':'Salinan automatik tidak tersedia. Teks dipilih; tekan Ctrl+C.',!ok);
+  if(ok){
+    const b=$('copy');
+    b.textContent='✅ Disalin!';
+    clearTimeout(copyTimer);
+    copyTimer=setTimeout(()=>{b.textContent=COPY_BTN_TEXT},1500);
+  }
+});
+
+$('download').addEventListener('click',()=>{
+  if(!$('result').value.trim()){
+    if(!generate(false)||!$('result').value.trim())return;
+  }
+  const blob=new Blob([$('result').value],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=($('name').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'prompt-webapp')+'.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setStatus('Fail teks disediakan.');
+});
+
+$('reset').addEventListener('click',()=>{
+  ['name','footer','extras','firebaseSdk','firebaseRules'].forEach(id=>{
+    $(id).value={name:'',footer:DEFAULT_FOOTER,extras:'',firebaseSdk:'',firebaseRules:''}[id];
+  });
+  ['style','platform','tabPos'].forEach(id=>{$(id).selectedIndex=0});
+  updateFirebaseSdk();
+  $('color').value='';
+  updateColorSuggestions(false);
+  ['responsive','live'].forEach(id=>{$(id).checked=true});
+  $('pdfButton').checked=false;
+  $('pdpa').checked=false;
+  $('tabsCount').value='3';
+  tabs=defaultTabs.map(x=>[...x]);
+  settingsFunction=DEFAULT_SETTINGS;
+  activeMock=0;
+  renderTabs();
+  $('result').value='';
+  edited=false;
+  generated=false;
+  count();
+  setStatus('Tetapan dikembalikan.');
+  saveDraft();
+  tick();
+});
+
+const mainEl=document.querySelector('main');
+mainEl.addEventListener('input',e=>{
+  if(e.target.id==='result')return;
+  saveDraft();
+  refresh();
+});
+mainEl.addEventListener('change',e=>{
+  if(e.target.id==='result')return;
+  saveDraft();
+  refresh();
+});
+
+function init(){
+  if(initialized)return;
+  initialized=true;
+  updateColorSuggestions(false);
+  loadDraft();
+  updateFirebaseSdk();
+  renderTabs();
+  tick();
+  if(!clockTimer)clockTimer=setInterval(tick,1000);
+}
+
+function sha256Hex(str){
+  const utf8=new TextEncoder().encode(str);
+  const len=utf8.length;
+  const words=[];
+  for(let i=0;i<len;i++)words[i>>2]|=utf8[i]<<((3-(i&3))*8);
+  words[len>>2]|=0x80<<((3-(len&3))*8);
+  const totalBits=len*8;
+  const paddedLen=((len+8)>>6)+1;
+  const blocks=new Uint32Array(paddedLen*16);
+  for(let i=0;i<words.length;i++)blocks[i]=words[i];
+  blocks[blocks.length-2]=Math.floor(totalBits/4294967296);
+  blocks[blocks.length-1]=totalBits>>>0;
+
+  const K=new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a;
+  let h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const W=new Uint32Array(64);
+  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+
+  for(let off=0;off<blocks.length;off+=16){
+    for(let i=0;i<16;i++)W[i]=blocks[off+i];
+    for(let i=16;i<64;i++){
+      const s0=rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3);
+      const s1=rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10);
+      W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const ch=(e&f)^((~e)&g);
+      const t1=(h+S1+ch+K[i]+W[i])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;
+  }
+  return[h0,h1,h2,h3,h4,h5,h6,h7].map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+
+const GATE_SALT='ejanaprompt-v1:';
+const GATE_HASH='81d950162a623834297466506ceb4f642a85d32c43e5608c1f0834d1fdf06798';
+let failedAttempts=0,lockUntil=0,lockTimer=null;
+
+function constTimeEq(a,b){
+  if(a.length!==b.length)return false;
+  let diff=0;
+  for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+  return diff===0;
+}
+
+function unlockApp(){
+  document.body.classList.remove('locked');
+  $('gatePass').value='';
+  $('gateErr').textContent='';
+  try{sessionStorage.setItem('pa-unlocked','1')}catch(e){}
+  init();
+}
+
+try{
+  if(sessionStorage.getItem('pa-unlocked')==='1')unlockApp();
+}catch(e){}
+
+$('togglePass').addEventListener('click',()=>{
+  const inp=$('gatePass');
+  const show=inp.type==='password';
+  inp.type=show?'text':'password';
+  $('togglePass').textContent=show?'Sembunyi':'Tunjuk';
+  $('togglePass').setAttribute('aria-pressed',String(show));
+  $('togglePass').setAttribute('aria-label',show?'Sembunyikan kata laluan':'Tunjuk kata laluan');
+  inp.focus();
+});
+
+$('gatePass').addEventListener('input',()=>{
+  if(Date.now()>=lockUntil)$('gateErr').textContent='';
+});
+
+$('gateForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const now=Date.now();
+  if(now<lockUntil){
+    const secs=Math.ceil((lockUntil-now)/1000);
+    $('gateErr').textContent=`Terlalu banyak percubaan. Cuba lagi dalam ${secs} saat.`;
+    return;
+  }
+  const digest=sha256Hex(GATE_SALT+$('gatePass').value);
+  if(constTimeEq(digest,GATE_HASH)){
+    failedAttempts=0;
+    lockUntil=0;
+    clearInterval(lockTimer);
+    $('gateSubmit').disabled=false;
+    unlockApp();
+  }else{
+    failedAttempts++;
+    if(failedAttempts>=5){
+      lockUntil=Date.now()+15000;
+      failedAttempts=0;
+      $('gateSubmit').disabled=true;
+      const updateCooldown=()=>{
+        const left=Math.ceil((lockUntil-Date.now())/1000);
+        if(left<=0){
+          clearInterval(lockTimer);
+          $('gateSubmit').disabled=false;
+          $('gateErr').textContent='';
+        }else{
+          $('gateErr').textContent=`Terlalu banyak percubaan. Cuba lagi dalam ${left} saat.`;
+        }
+      };
+      updateCooldown();
+      clearInterval(lockTimer);
+      lockTimer=setInterval(updateCooldown,1000);
+    }else{
+      $('gateErr').textContent='Kata laluan salah. Cuba lagi.';
+    }
+    $('gatePass').select();
+  }
+});
+
+if(document.body.classList.contains('locked'))$('gatePass').focus();
+</script>
+</body>
+</html>
