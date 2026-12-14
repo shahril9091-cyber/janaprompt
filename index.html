@@ -484,9 +484,13 @@ function setClock(id,date,time){
 
 function tick(){
   const t=myTime();
-  setClock('clock',t.date,t.time);
-  if($('live').checked)setClock('previewClock',t.date,t.time);
-  else setClock('previewClock','Header sistem','');
+  if($('live').checked){
+    setClock('clock',t.date,t.time);
+    setClock('previewClock',t.date,t.time);
+  }else{
+    setClock('clock','Header sistem','');
+    setClock('previewClock','Header sistem','');
+  }
 }
 
 function setStatus(msg,isErr=false){
@@ -521,6 +525,7 @@ function renderTabs(){
       input.addEventListener('input',()=>{
         tabs[i][j]=input.value;
         updatePreview();
+        saveDraft();
       });
       wrap.append(input);
     }
@@ -541,6 +546,7 @@ function renderTabs(){
   locked.addEventListener('input',()=>{
     settingsFunction=locked.value;
     renderMock();
+    saveDraft();
   });
   admin.append(fixed,locked);
   box.append(admin);
@@ -741,6 +747,7 @@ Berikan kod sebenar yang lengkap, bukan pseudokod. Jangan tinggalkan fungsi plac
   generated=true;
   count();
   setStatus(silent?'':'Prompt berjaya dijana.');
+  saveDraft();
   return true;
 }
 
@@ -788,11 +795,19 @@ function updateFirebaseSdk(){
 
 function saveDraft(){
   try{
-    const d={tabs:activeTabs(),settingsFunction};
+    const d={
+      tabs:activeTabs(),
+      settingsFunction,
+      result:$('result').value,
+      edited,
+      generated
+    };
     FIELDS.forEach(f=>d[f]=$(f).value);
     CHECKS.forEach(c=>d[c]=$(c).checked);
     localStorage.setItem(KEY,JSON.stringify(d));
+    return true;
   }catch(e){}
+  return false;
 }
 
 function loadDraft(){
@@ -839,6 +854,12 @@ function loadDraft(){
       const cleaned=d.tabs.filter(x=>Array.isArray(x)).map(x=>[String(x[0]??''),String(x[1]??'')]);
       if(cleaned.length>0||Number.parseInt($('tabsCount').value,10)===1)tabs=cleaned;
     }
+    if(typeof d.result==='string'){
+      $('result').value=d.result;
+      count();
+      edited=d.edited===true;
+      generated=d.generated===true;
+    }
   }catch(e){}
 }
 
@@ -873,6 +894,7 @@ $('generate').addEventListener('click',()=>{
 $('result').addEventListener('input',()=>{
   edited=true;
   count();
+  saveDraft();
 });
 
 $('copy').addEventListener('click',async()=>{
@@ -912,12 +934,16 @@ $('download').addEventListener('click',()=>{
   const a=document.createElement('a');
   a.href=url;
   a.download=($('name').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'prompt-webapp')+'.txt';
+  a.style.display='none';
+  document.body.append(a);
   a.click();
+  a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   setStatus('Fail teks disediakan.');
 });
 
 $('reset').addEventListener('click',()=>{
+  try{localStorage.removeItem(KEY)}catch(e){}
   ['name','footer','extras','firebaseSdk','firebaseRules'].forEach(id=>{
     $(id).value={name:'',footer:DEFAULT_FOOTER,extras:'',firebaseSdk:'',firebaseRules:''}[id];
   });
@@ -945,37 +971,28 @@ const mainEl=document.querySelector('main');
 mainEl.addEventListener('input',e=>{
   if(e.target.id==='result')return;
   refresh();
+  saveDraft();
 });
 mainEl.addEventListener('change',e=>{
   if(e.target.id==='result')return;
   refresh();
+  saveDraft();
 });
-
-function clearOldPrompt(){
-  try{localStorage.removeItem(KEY)}catch(e){}
-  ['name','extras','firebaseSdk','firebaseRules','result'].forEach(id=>{$(id).value=''});
-  $('color').selectedIndex=0;
-  tabs=defaultTabs.map(x=>[...x]);
-  settingsFunction='';
-  edited=false;
-  generated=false;
-  count();
-}
 
 function init(){
   if(initialized)return;
   initialized=true;
   updateColorSuggestions(false);
-  clearOldPrompt();
+  loadDraft();
   updateFirebaseSdk();
   renderTabs();
+  if($('result').value.trim())count();
   tick();
   if(!clockTimer)clockTimer=setInterval(tick,1000);
 }
 
 window.addEventListener('pageshow',e=>{
   if(e.persisted&&initialized){
-    clearOldPrompt();
     updatePreview();
   }
 });
